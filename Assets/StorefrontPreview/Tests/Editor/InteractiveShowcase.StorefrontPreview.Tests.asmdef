@@ -1,0 +1,6 @@
+{
+  "name": "InteractiveShowcase.StorefrontPreview.Tests",
+  "references": ["InteractiveShowcase.StorefrontPreview", "InteractiveShowcase.Runtime", "InteractiveShowcase.PrototypeTestSupport", "Unity.TextMeshPro"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

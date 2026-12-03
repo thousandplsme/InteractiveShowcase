@@ -1,0 +1,10 @@
+{
+  "detectionHoldSeconds": 1.0,
+  "startingSeconds": 0.3,
+  "spinSeconds": 3.0,
+  "resultSeconds": 3.0,
+  "exitHoldSeconds": 1.0,
+  "idleIntervalSeconds": 0.8,
+  "fastIntervalSeconds": 0.1,
+  "slowIntervalSeconds": 0.5
+}

@@ -1,0 +1,64 @@
+{
+  "cases": [
+    {
+      "name": "defaults",
+      "valid": true,
+      "json": "{\"cameraIndex\":0,\"port\":5005,\"mirrorX\":true,\"flipY\":true,\"smoothTime\":0.08,\"timeoutSeconds\":0.5}"
+    },
+    {
+      "name": "lower-boundaries",
+      "valid": true,
+      "json": "{\"cameraIndex\":0,\"port\":1,\"mirrorX\":false,\"flipY\":false,\"smoothTime\":0.001,\"timeoutSeconds\":0.1}"
+    },
+    {
+      "name": "upper-boundaries",
+      "valid": true,
+      "json": "{\"cameraIndex\":99,\"port\":65535,\"mirrorX\":true,\"flipY\":true,\"smoothTime\":5,\"timeoutSeconds\":10}"
+    },
+    {
+      "name": "numeric-exponent",
+      "valid": true,
+      "json": "{\"cameraIndex\": 0, \"port\": 5005, \"mirrorX\": true, \"flipY\": true, \"smoothTime\": 8e-2, \"timeoutSeconds\": 0.5}"
+    },
+    {
+      "name": "missing",
+      "valid": false,
+      "json": "{}"
+    },
+    {
+      "name": "malformed",
+      "valid": false,
+      "json": "{broken}"
+    },
+    {
+      "name": "bool-port",
+      "valid": false,
+      "json": "{\"cameraIndex\":0,\"port\":true,\"mirrorX\":true,\"flipY\":true,\"smoothTime\":0.08,\"timeoutSeconds\":0.5}"
+    },
+    {
+      "name": "float-port",
+      "valid": false,
+      "json": "{\"cameraIndex\":0,\"port\":5005.0,\"mirrorX\":true,\"flipY\":true,\"smoothTime\":0.08,\"timeoutSeconds\":0.5}"
+    },
+    {
+      "name": "duplicate",
+      "valid": false,
+      "json": "{\"cameraIndex\": 0, \"port\": 5005, \"mirrorX\": true, \"flipY\": true, \"smoothTime\": 0.08, \"timeoutSeconds\": 0.5,\"port\":5006}"
+    },
+    {
+      "name": "unknown",
+      "valid": false,
+      "json": "{\"cameraIndex\":0,\"port\":5005,\"mirrorX\":true,\"flipY\":true,\"smoothTime\":0.08,\"timeoutSeconds\":0.5,\"host\":1}"
+    },
+    {
+      "name": "overflow",
+      "valid": false,
+      "json": "{\"cameraIndex\": 0, \"port\": 5005, \"mirrorX\": true, \"flipY\": true, \"smoothTime\": 1e999, \"timeoutSeconds\": 0.5}"
+    },
+    {
+      "name": "string-boolean",
+      "valid": false,
+      "json": "{\"cameraIndex\":0,\"port\":5005,\"mirrorX\":\"true\",\"flipY\":true,\"smoothTime\":0.08,\"timeoutSeconds\":0.5}"
+    }
+  ]
+}

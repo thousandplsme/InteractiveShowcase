@@ -1,9 +1,19 @@
-# InteractiveShowcase — Prototype 0 / Prototype 1
+# InteractiveShowcase
+
+## スタッフ試遊
+
+Unityで `Assets/StaffTrial/Scenes/StaffTrial.unity` を開いてPlayし、Gameタブにメニューが出たら `StartVision.cmd` を実行します。メニューでスロット・おみくじ・お絵かき・PCパーツガチャを選べます。[スタッフ試遊ガイド](docs/prototype3-5-review.md)
+
+## 開発と旧版
+
+開発用の機械検証は **`VerifyProject.cmd`** に統一しました。まず `quick`、Unity試験は `unity`、開発ビルドから人工通信まで一括実行する場合は `full --prototype 1`。詳しくは[開発・検証の統一手順](docs/development-workflow.md)を参照してください。
 
 Prototype 1は「約1秒検出 → 緑の円と挨拶を約2秒 → 退出後に再受付」を追加した版です。顔が消えても挨拶を表示し切り、通信切断時はリセットします。抽選・スロット演出は未実装です。
-[操作手順](docs/prototype1-operation.md)、[実装計画](docs/prototype1-plan.md)、[試験計画](docs/prototype1-tests.md)、[実装・検証結果](docs/prototype1-results.md)を参照してください。
+[操作手順](docs/prototype1-operation.md)と[実装・検証結果](docs/prototype1-results.md)を参照してください。完了済みの計画書や過去の監査資料は [docs/archive](docs/archive/) にあります。
 
 P1のWindowsアプリは `StartPrototype1.cmd`、Editorでは `Assets/Prototype1/Scenes/Prototype1.unity` を使います。P0のシーン・起動スクリプト・配布版は維持しています。以下のP0説明は、その基盤と過去の確認範囲です。
+
+Prototype 3のスロット風おみくじはUnity Editorで試せます。[P3の起動手順と自動確認結果](docs/prototype3-results.md) を参照してください。
 
 中古PC店舗のショーケース向けインタラクティブ展示の技術検証です。
 Webカメラの顔位置をPythonで検出し、同一PCのUnity Canvas上の円形マーカーを追従させます。

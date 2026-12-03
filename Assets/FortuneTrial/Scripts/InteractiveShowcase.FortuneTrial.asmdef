@@ -1,0 +1,4 @@
+{
+  "name": "InteractiveShowcase.FortuneTrial",
+  "references": ["InteractiveShowcase.Runtime", "InteractiveShowcase.Prototype2", "InteractiveShowcase.Prototype3", "Unity.ugui", "Unity.TextMeshPro", "Unity.InputSystem"]
+}

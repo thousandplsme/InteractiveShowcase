@@ -1,0 +1,17 @@
+{
+  "timing": {
+    "detectionHoldSeconds": 1,
+    "startingSeconds": 0.3,
+    "spinSeconds": 3,
+    "resultSeconds": 3,
+    "exitHoldSeconds": 1,
+    "idleIntervalSeconds": 0.8,
+    "fastIntervalSeconds": 0.1,
+    "slowIntervalSeconds": 0.5
+  },
+  "results": [
+    {"id": "daikichi", "name": "大吉", "weight": 10},
+    {"id": "chukichi", "name": "中吉", "weight": 60},
+    {"id": "shokichi", "name": "小吉", "weight": 30}
+  ]
+}

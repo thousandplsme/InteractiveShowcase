@@ -9,6 +9,20 @@ from settings import load_settings
 
 
 class SettingsTests(unittest.TestCase):
+    def test_shared_csharp_python_contract(self):
+        fixture = Path(__file__).resolve().parents[2] / "Tools/tests/fixtures/vision-settings.json"
+        cases = json.loads(fixture.read_text(encoding="utf-8"))["cases"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "settings.json"
+            for case in cases:
+                with self.subTest(case=case["name"]):
+                    path.write_text(case["json"], encoding="utf-8")
+                    if case["valid"]:
+                        self.assertEqual(json.loads(case["json"]), load_settings(path))
+                    else:
+                        with self.assertRaises(ValueError):
+                            load_settings(path)
+
     def test_checked_in_settings(self):
         settings = load_settings()
         self.assertEqual(settings["port"], 5005)

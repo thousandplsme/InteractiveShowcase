@@ -1,0 +1,17 @@
+{
+  "timing": {
+    "detectionHoldSeconds": 1,
+    "startingSeconds": 0.3,
+    "spinSeconds": 3,
+    "resultSeconds": 3,
+    "exitHoldSeconds": 1,
+    "idleIntervalSeconds": 0.8,
+    "fastIntervalSeconds": 0.1,
+    "slowIntervalSeconds": 0.5
+  },
+  "results": [
+    {"id": "cpu", "name": "CPU", "weight": 10, "rarity": "レア"},
+    {"id": "memory", "name": "メモリ", "weight": 60, "rarity": "ノーマル"},
+    {"id": "ssd", "name": "SSD", "weight": 30, "rarity": "アンコモン"}
+  ]
+}

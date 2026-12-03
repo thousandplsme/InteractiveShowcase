@@ -1,6 +1,6 @@
 # Prototype 1 自動テスト計画
 
-この文書は実装前に定めた期待結果です。2026-10-27の実施結果・根拠は [prototype1-results.md](prototype1-results.md) に記録します。
+この文書は実装前に定めた期待結果です。2026-10-27の実施結果・根拠は [prototype1-results.md](../prototype1-results.md) に記録します。
 仕様は [実装計画](prototype1-plan.md) のR01〜R12を参照。
 
 ## 1. 試験方法

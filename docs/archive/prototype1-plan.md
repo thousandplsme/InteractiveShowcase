@@ -1,7 +1,7 @@
 # Prototype 1 実装計画
 
 作成：2026-10-26。2026-10-27にこの計画に基づく実装・自動検証を実施。
-この文書は計画として残し、実行結果は [prototype1-results.md](prototype1-results.md) に分けて記録します。
+この文書は計画として残し、実行結果は [prototype1-results.md](../prototype1-results.md) に分けて記録します。
 
 ## 1. 目的と確定した方向性
 

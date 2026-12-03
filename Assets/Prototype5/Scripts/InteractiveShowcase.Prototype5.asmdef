@@ -1,0 +1,4 @@
+{
+  "name": "InteractiveShowcase.Prototype5",
+  "references": ["InteractiveShowcase.Prototype2", "InteractiveShowcase.Prototype3", "InteractiveShowcase.Runtime", "Unity.ugui", "Unity.TextMeshPro"]
+}

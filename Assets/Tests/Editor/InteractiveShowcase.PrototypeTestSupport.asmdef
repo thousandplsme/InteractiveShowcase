@@ -1,0 +1,7 @@
+{
+  "name": "InteractiveShowcase.PrototypeTestSupport",
+  "references": ["InteractiveShowcase.Runtime"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

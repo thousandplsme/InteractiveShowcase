@@ -1,5 +1,7 @@
 # 自動検証・Windowsビルドの再現手順
 
+通常は[統一入口](development-workflow.md)の `VerifyProject.cmd` を使用します。以下は個別ツールの説明です。Releaseはcommit後にビルドし、同じclean commitで梱包します。
+
 すべてリポジトリルートのPowerShellで実行します。Unity CLIとPipelineが導入済みの開発環境向けです。
 カメラPython（main.py）を停止し、検証対象以外のUnity Playerを終了してください。試験中に顔画像を取得・保存しません。
 結果には人工座標の指示と検査の合否だけを保存します。検証用ファイルは `TestResults/` 以下のGit対象外です。
@@ -96,7 +98,7 @@ New-Item -ItemType Directory -Force $validationDirectory | Out-Null
 
 ```powershell
 unity command script run Tools/BuildWindows.cs --caller plugin --skill unity-cli --timeout 600 --format json -- --entry Prototype0WindowsBuild.BuildRelease --timeout 600
-# ソース監査とcommitを済ませた後に、まだ存在しない版番号で実行
+# ビルド前にソース監査とcommitを済ませ、同じclean commitで未使用の版番号を指定
 .\vision\.venv\Scripts\python.exe Tools/package_release.py --version 0.1.0
 .\vision\.venv\Scripts\python.exe Tools/verify_package.py dist/InteractiveShowcase-0.1.0.zip
 ```

@@ -1,0 +1,6 @@
+{
+  "name": "InteractiveShowcase.Review.Tests",
+  "references": ["InteractiveShowcase.Runtime", "InteractiveShowcase.Prototype3", "InteractiveShowcase.Prototype4", "InteractiveShowcase.Prototype5", "InteractiveShowcase.PrototypeTestSupport", "Unity.ugui"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

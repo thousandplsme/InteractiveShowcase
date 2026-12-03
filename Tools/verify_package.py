@@ -27,6 +27,16 @@ def main():
         if manifest["developmentBuild"]:
             raise RuntimeError("Expected release package")
         expected_names = set(manifest["files"]) | {"manifest.json"}
+        if "evidenceSchema" in manifest:
+            evidence = manifest["buildEvidence"]
+            if (manifest["evidenceSchema"] != 1 or evidence.get("schemaVersion") != 1
+                    or evidence.get("phase") != "complete" or evidence.get("developmentBuild") is not False
+                    or evidence.get("prototype") != manifest["prototype"]
+                    or evidence["source"]["dirty"] or evidence["source"]["commit"] != manifest["sourceCommit"]):
+                raise RuntimeError("Release source/build evidence mismatch")
+            if not evidence.get("artifacts") or any(manifest["files"].get(name) != checksum
+                    for name, checksum in evidence["artifacts"].items()):
+                raise RuntimeError("Build evidence differs from packaged files")
         if {name[len(prefix):] for name in names} != expected_names:
             raise RuntimeError("Manifest does not cover the full package")
         forbidden = {".git", ".venv", "__pycache__", "library", "testresults", "captures", "recordings", "face-data"}
@@ -54,7 +64,8 @@ def main():
             if required not in expected_names:
                 raise RuntimeError("Required file absent: " + required)
     print(json.dumps(dict(passed=True, version=manifest["version"], sourceCommit=manifest["sourceCommit"],
-                          files=len(names), sha256=checksum, bytes=archive.stat().st_size), indent=2))
+                          files=len(names), sha256=checksum, bytes=archive.stat().st_size,
+                          sourceBuildVerified=manifest.get("evidenceSchema") == 1), indent=2))
     return 0
 
 

@@ -1,0 +1,4 @@
+{
+  "name": "InteractiveShowcase.StorefrontPreview",
+  "references": ["InteractiveShowcase.Runtime", "Unity.TextMeshPro"]
+}

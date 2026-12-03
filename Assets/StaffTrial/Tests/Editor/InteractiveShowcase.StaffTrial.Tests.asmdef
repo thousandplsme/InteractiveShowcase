@@ -1,0 +1,6 @@
+{
+  "name": "InteractiveShowcase.StaffTrial.Tests",
+  "references": ["InteractiveShowcase.StaffTrial", "InteractiveShowcase.FortuneTrial", "InteractiveShowcase.Runtime", "InteractiveShowcase.Prototype2", "InteractiveShowcase.Prototype3", "InteractiveShowcase.Prototype4", "InteractiveShowcase.Prototype5", "InteractiveShowcase.PrototypeTestSupport", "Unity.InputSystem", "Unity.ugui", "Unity.TextMeshPro"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

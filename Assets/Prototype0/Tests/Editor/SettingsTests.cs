@@ -5,6 +5,31 @@ namespace InteractiveShowcase.Tests
 {
     public sealed class SettingsTests
     {
+        [Serializable] private sealed class ContractCase { public string name; public bool valid; public string json; }
+        [Serializable] private sealed class ContractCases { public ContractCase[] cases; }
+
+        public static System.Collections.IEnumerable SharedContractCases()
+        {
+            string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "../Tools/tests/fixtures/vision-settings.json");
+            var fixture = UnityEngine.JsonUtility.FromJson<ContractCases>(System.IO.File.ReadAllText(path));
+            foreach (var item in fixture.cases)
+                yield return new TestCaseData(item.json, item.valid).SetName("SharedSettingsContract_" + item.name);
+        }
+
+        [TestCaseSource(nameof(SharedContractCases))]
+        public void SharedPythonContract(string json, bool valid)
+        {
+            if (!valid) { Assert.Throws<FormatException>(() => VisionSettings.Parse(json)); return; }
+            var parsed = VisionSettings.Parse(json);
+            var expected = UnityEngine.JsonUtility.FromJson<VisionSettings>(json);
+            Assert.AreEqual(expected.port, parsed.port);
+            Assert.AreEqual(expected.cameraIndex, parsed.cameraIndex);
+            Assert.AreEqual(expected.mirrorX, parsed.mirrorX);
+            Assert.AreEqual(expected.flipY, parsed.flipY);
+            Assert.AreEqual(expected.smoothTime, parsed.smoothTime);
+            Assert.AreEqual(expected.timeoutSeconds, parsed.timeoutSeconds);
+        }
+
         private const string Good = "{\"cameraIndex\":0,\"port\":5005,\"mirrorX\":true,\"flipY\":true,\"smoothTime\":0.08,\"timeoutSeconds\":0.5}";
 
         [Test]

@@ -6,7 +6,7 @@ import subprocess
 import sys
 import time
 
-from validate_pipeline import read_json, write_json
+from validate_pipeline import read_json, write_json, stop_process
 
 
 class ExperienceValidation:
@@ -23,8 +23,7 @@ class ExperienceValidation:
 
     def stop(self):
         if self.worker is not None:
-            self.worker.terminate()
-            self.worker.wait(timeout=5)
+            stop_process(self.worker)
             self.worker = None
 
     def send(self, mode):

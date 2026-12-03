@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import zipfile
+from build_evidence import validate, distribution_files
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,6 +28,10 @@ def main():
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.]+)?", args.version):
         parser.error("Use a version such as 0.1.0")
     build = ROOT / "Builds" / f"WindowsPrototype{args.prototype}Release"
+    try:
+        evidence = validate(ROOT, args.prototype, False)
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        parser.error(str(error))
     assembly = build / "InteractiveShowcase_Data" / "Managed" / "InteractiveShowcase.Runtime.dll"
     if not (build / "InteractiveShowcase.exe").is_file() or not assembly.is_file():
         parser.error("Build the Windows release first")
@@ -55,13 +60,10 @@ def main():
         parser.error("Commit the audited sources before packaging")
     package.mkdir(parents=True)
     # Exclude Unity's generated debug/backup directories, symbols and local logs.
-    for source in build.iterdir():
-        if source.name.endswith(("_BurstDebugInformation_DoNotShip", "_BackUpThisFolder_ButDontShipItWithYourGame")):
-            continue
-        if source.is_dir():
-            shutil.copytree(source, package / source.name, ignore=shutil.ignore_patterns("*.pdb", "*.log"))
-        elif source.suffix not in (".pdb", ".log"):
-            shutil.copy2(source, package / source.name)
+    for source in distribution_files(build):
+        target = package / source.relative_to(build)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
     for name in ("StartShowcase.cmd", "StartVision.cmd", "StartVisionPreview.cmd", "SetupVision.cmd", "CheckEnvironment.cmd"):
         shutil.copy2(ROOT / name, package / name)
     if args.prototype:
@@ -75,7 +77,13 @@ def main():
         shutil.copy2(ROOT / "vision" / name, package / "vision" / name)
     shutil.copy2(ROOT / ("docs/prototype1-operation.md" if args.prototype else "docs/distribution.md"), package / "README.md")
     shutil.copy2(ROOT / "docs/third-party.md", package / "THIRD-PARTY.md")
+    # Detect a change during packaging as well; never label mixed inputs as one release.
+    validate(ROOT, args.prototype, False)
+    for relative, expected in evidence["artifacts"].items():
+        if digest(package / relative) != expected:
+            raise RuntimeError("Copied build file differs: " + relative)
     manifest = dict(version=args.version, prototype=args.prototype, sourceCommit=revision, unity=summary["unityVersion"],
+                    evidenceSchema=1, buildEvidence=evidence,
                     python="3.11.9 x64 (installed separately)", developmentBuild=False,
                     files={path.relative_to(package).as_posix(): digest(path)
                            for path in sorted(package.rglob("*")) if path.is_file()})

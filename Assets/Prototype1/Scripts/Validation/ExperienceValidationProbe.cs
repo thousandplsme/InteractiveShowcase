@@ -26,6 +26,7 @@ namespace InteractiveShowcase.Prototype1
         private double nextSample;
         private bool previousBackground;
         private int previousFrameRate;
+        private const string ExpectedGreeting = "こんにちは！";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void FromArguments()
@@ -44,6 +45,10 @@ namespace InteractiveShowcase.Prototype1
             probe.marker=FindFirstObjectByType<CircleMarker>(FindObjectsInactive.Include);
             foreach(var text in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include,FindObjectsSortMode.None))
                 if(text.name=="Greeting") probe.greeting=text;
+            if (probe.controller == null || probe.receiver == null || probe.marker == null || probe.greeting == null)
+                throw new InvalidOperationException("P1 validation scene references are missing.");
+            if (probe.greeting.text != ExpectedGreeting)
+                throw new InvalidOperationException("P1 default-profile greeting differs; update the test expectation for the new specification.");
             probe.previousBackground=Application.runInBackground; Application.runInBackground=true;
             probe.previousFrameRate=Application.targetFrameRate; Application.targetFrameRate=60;
             Application.logMessageReceivedThreaded+=probe.Log;
@@ -71,7 +76,7 @@ namespace InteractiveShowcase.Prototype1
                 errors=errors,state=controller.State.ToString(),reception=receiver.State.ToString(),
                 greeting=shown,marker=active,green=marker.color==controller.GreetingColor,
                 normal=marker.color==controller.NormalColor,geometry=mesh!=null && mesh.vertexCount==66,
-                positionMatches=matches,textGeometry=!shown || (greeting.textInfo.characterCount==6 && greeting.textInfo.meshInfo[0].vertexCount>0)};
+                positionMatches=matches,textGeometry=!shown || (greeting.textInfo.characterCount==ExpectedGreeting.Length && greeting.textInfo.meshInfo[0].vertexCount>0)};
             try { File.WriteAllText(Path.Combine(directory,"status.json"),JsonUtility.ToJson(status)); }
             catch(IOException) { /* Next sample retries a concurrently read file. */ }
         }

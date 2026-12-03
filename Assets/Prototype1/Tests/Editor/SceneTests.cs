@@ -18,6 +18,38 @@ namespace InteractiveShowcase.Prototype1.Tests
         const string ScenePath="Assets/Prototype1/Scenes/Prototype1.unity";
         const string Face="{\"faceDetected\":true,\"x\":0.25,\"y\":0.75,\"size\":0.3}";
         const string Absent="{\"faceDetected\":false}";
+        const string RestoreKey = "InteractiveShowcase.P1.SceneTestRestore";
+        [System.Serializable] private sealed class SavedScenes { public SceneSetup[] scenes; }
+
+        // Copy the saved scene's roots while inactive, configure the test socket, then enable.
+        // Loading an active authored scene first would briefly bind the exhibition port.
+        private void LoadIsolatedScene(int port)
+        {
+            var preview = EditorSceneManager.OpenPreviewScene(ScenePath);
+            try
+            {
+                // Clone all roots together so serialized cross-root references are remapped too.
+                var container = new GameObject("Isolated P1 Scene");
+                container.SetActive(false);
+                SceneManager.MoveGameObjectToScene(container, preview);
+                foreach (var root in preview.GetRootGameObjects())
+                {
+                    if (root != container) root.transform.SetParent(container.transform, true);
+                }
+                var clone = Object.Instantiate(container);
+                SceneManager.MoveGameObjectToScene(clone, SceneManager.GetActiveScene());
+                foreach (var source in clone.GetComponentsInChildren<UdpVisionReceiver>(true))
+                {
+                    var settings = new SerializedObject(source);
+                    settings.FindProperty("useSharedSettings").boolValue = false;
+                    settings.FindProperty("port").intValue = port;
+                    settings.FindProperty("timeoutSeconds").floatValue = .15f;
+                    settings.ApplyModifiedPropertiesWithoutUndo();
+                }
+                clone.SetActive(true);
+            }
+            finally { EditorSceneManager.ClosePreviewScene(preview); }
+        }
 
         [Test]
         public void U01_U08_SavedSceneReferencesFontAndLayout()
@@ -66,21 +98,18 @@ namespace InteractiveShowcase.Prototype1.Tests
         [UnityTest]
         public IEnumerator U02_U07_C04_RealSceneLifecycle()
         {
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                Assert.False(SceneManager.GetSceneAt(i).isDirty, "Save scenes before running integration tests.");
+            SessionState.SetString(RestoreKey, JsonUtility.ToJson(new SavedScenes { scenes = EditorSceneManager.GetSceneManagerSetup() }));
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode();
-            foreach(var previous in Object.FindObjectsByType<UdpVisionReceiver>(FindObjectsSortMode.None)) previous.enabled=false;
-            EditorSceneManager.LoadSceneInPlayMode(ScenePath,new LoadSceneParameters(LoadSceneMode.Single));
+            int port;
+            using(var reservation=new UdpClient(new IPEndPoint(IPAddress.Loopback,0))) port=((IPEndPoint)reservation.Client.LocalEndPoint).Port;
+            LoadIsolatedScene(port);
             yield return null;
             var receiver=Object.FindFirstObjectByType<UdpVisionReceiver>();
             var controller=Object.FindFirstObjectByType<ExperienceController>();
             var marker=Object.FindFirstObjectByType<CircleMarker>(FindObjectsInactive.Include);
-            receiver.enabled=false;
-            int port;
-            using(var reservation=new UdpClient(new IPEndPoint(IPAddress.Loopback,0))) port=((IPEndPoint)reservation.Client.LocalEndPoint).Port;
-            var serialized=new SerializedObject(receiver);
-            serialized.FindProperty("useSharedSettings").boolValue=false;
-            serialized.FindProperty("port").intValue=port;
-            serialized.FindProperty("timeoutSeconds").floatValue=.15f;
-            serialized.ApplyModifiedPropertiesWithoutUndo();receiver.enabled=true;
             Directory.CreateDirectory("TestResults/prototype1");
             string config=Path.GetFullPath("TestResults/prototype1/test-experience.json");
             File.WriteAllText(config,"{\"detectionHoldSeconds\":0.1,\"greetingSeconds\":1,\"exitHoldSeconds\":0.1}");
@@ -134,7 +163,9 @@ namespace InteractiveShowcase.Prototype1.Tests
                     }
                     receiver.enabled=true;yield return Pump(sender,port,.25,Face);Assert.True(controller.GreetingVisible);
                     Time.timeScale=scale;
-                    EditorSceneManager.LoadSceneInPlayMode(ScenePath,new LoadSceneParameters(LoadSceneMode.Single));yield return null;
+                    foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.Destroy(root);
+                    yield return null;
+                    LoadIsolatedScene(port);yield return null;
                     var reloaded=Object.FindFirstObjectByType<ExperienceController>();
                     Assert.Zero(reloaded.StartCount);Assert.False(reloaded.GreetingVisible);
                 }
@@ -142,6 +173,16 @@ namespace InteractiveShowcase.Prototype1.Tests
             }
         }
 
-        [UnityTearDown] public IEnumerator LeavePlay(){if(Application.isPlaying)yield return new ExitPlayMode();}
+        [UnityTearDown] public IEnumerator LeavePlay()
+        {
+            if(Application.isPlaying) yield return new ExitPlayMode();
+            string saved = SessionState.GetString(RestoreKey, "");
+            if (saved.Length == 0) yield break;
+            SessionState.EraseString(RestoreKey);
+            var state = JsonUtility.FromJson<SavedScenes>(saved);
+            if (state.scenes.Length > 0 && !string.IsNullOrEmpty(state.scenes[0].path))
+                EditorSceneManager.RestoreSceneManagerSetup(state.scenes);
+            else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
     }
 }

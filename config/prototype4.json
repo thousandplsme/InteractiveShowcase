@@ -1,0 +1,10 @@
+{
+  "acquireSeconds": 1,
+  "exitSeconds": 1,
+  "lifetimeSeconds": 3,
+  "fadeSeconds": 1,
+  "samplesPerSecond": 30,
+  "maxPoints": 300,
+  "minDistance": 5,
+  "thickness": 12
+}

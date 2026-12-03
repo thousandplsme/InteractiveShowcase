@@ -1,0 +1,4 @@
+{
+  "name": "InteractiveShowcase.StaffTrial",
+  "references": ["Unity.ugui", "Unity.TextMeshPro"]
+}

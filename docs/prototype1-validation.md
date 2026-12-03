@@ -1,5 +1,7 @@
 # Prototype 1 自動検証・ビルド手順
 
+通常は[統一入口](development-workflow.md)の `VerifyProject.cmd` を使用します。以下は個別ツールの説明です。Releaseはcommit後にビルドし、同じclean commitで梱包します。
+
 リポジトリルートで実行します。実カメラPythonを停止し、同じポートを使うアプリがないことを確認します。出力は `TestResults/prototype1/` 以下、Git対象外です。
 
 ## 単体・Unity統合

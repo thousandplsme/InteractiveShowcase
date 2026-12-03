@@ -34,6 +34,16 @@ def write_json(path, value):
     raise RuntimeError("Could not replace validation command")
 
 
+def stop_process(process):
+    if process is not None and process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=5)
+
+
 def send_worker(directory, port):
     sender = UdpSender(port)
     raw = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -79,8 +89,7 @@ class PipelineValidation:
 
     def stop_sender(self):
         if self.worker is not None:
-            self.worker.terminate()  # Abrupt process stop: intentionally no final no-face packet.
-            self.worker.wait(timeout=5)
+            stop_process(self.worker)  # Abrupt stop: intentionally no final no-face packet.
             self.worker = None
 
     def stage(self, name, mode="face", x=.5, y=.5, expected=True, hold=.4):
